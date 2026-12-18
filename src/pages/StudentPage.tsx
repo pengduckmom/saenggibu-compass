@@ -1,0 +1,156 @@
+// 학생 상세: 기본 정보 + 탭(학생부 입력 / 역량 진단). 탭 내용은 1단계 다음 작업에서 채웁니다.
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { useParams } from 'react-router-dom'
+import { Breadcrumbs } from '../components/Layout'
+import { Button, Card, ErrorText, Field, Input, PageTitle, Select, StatusBadge } from '../components/ui'
+import { db, gradingSystemFor, isNumberTaken } from '../lib/db'
+import { GRADING_LABELS } from '../lib/labels'
+import type { GradingSystem, Student } from '../lib/types'
+import NotFoundPage from './NotFoundPage'
+
+const TABS = [
+  { id: 'record', label: '학생부 입력', note: 'PDF·붙여넣기·항목별 입력 화면은 다음 작업에서 만들어집니다.' },
+  { id: 'diagnosis', label: '역량 진단', note: 'AI 분석과 교사 검토·확정 화면은 학생부 입력 다음에 만들어집니다.' },
+] as const
+
+export default function StudentPage() {
+  const { studentId = '' } = useParams()
+  const data = useLiveQuery(async () => {
+    const student = await db.students.get(studentId)
+    const classroom = student ? await db.classrooms.get(student.classroomId) : undefined
+    return { student, classroom }
+  }, [studentId])
+  const [tab, setTab] = useState<(typeof TABS)[number]['id']>('record')
+  const [editing, setEditing] = useState(false)
+
+  if (!data) return null
+  const { student, classroom } = data
+  if (!student || !classroom) return <NotFoundPage message="학생을 찾을 수 없습니다. 삭제되었을 수 있습니다." />
+
+  const current = TABS.find((t) => t.id === tab)!
+
+  return (
+    <>
+      <Breadcrumbs
+        items={[
+          { label: '학급 목록', to: '/' },
+          { label: `${classroom.grade}학년 ${classroom.classNo}반`, to: `/class/${classroom.id}` },
+          { label: `${student.number}번 ${student.realName}` },
+        ]}
+      />
+      <PageTitle
+        title={
+          <span className="flex items-center gap-3">
+            {student.number}번 {student.realName} <StatusBadge status={student.status} />
+          </span>
+        }
+        sub={`희망 진로: ${student.desiredCareer || '미정'} · ${student.admissionYear}년 입학 · ${GRADING_LABELS[student.gradingSystem]}`}
+        actions={
+          <>
+            {!editing && (
+              <Button variant="secondary" onClick={() => setEditing(true)}>
+                기본 정보 수정
+              </Button>
+            )}
+            <Button variant="secondary" disabled title="역량 진단을 확정한 뒤 사용할 수 있습니다.">
+              보고서 인쇄 미리보기
+            </Button>
+          </>
+        }
+      />
+
+      {editing && <StudentInfoForm student={student} onDone={() => setEditing(false)} />}
+
+      <div role="tablist" className="mb-4 flex gap-1 border-b border-paper-dark">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => setTab(t.id)}
+            className={`-mb-px border-b-2 px-5 py-3 font-semibold ${
+              tab === t.id ? 'border-navy-700 text-navy-700' : 'border-transparent text-stone-500 hover:text-navy-700'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <Card>
+        <p className="text-navy-500">{current.note}</p>
+      </Card>
+    </>
+  )
+}
+
+function StudentInfoForm({ student, onDone }: { student: Student; onDone: () => void }) {
+  const [number, setNumber] = useState(String(student.number))
+  const [realName, setRealName] = useState(student.realName)
+  const [desiredCareer, setDesiredCareer] = useState(student.desiredCareer ?? '')
+  const [admissionYear, setAdmissionYear] = useState(student.admissionYear)
+  const [gradingSystem, setGradingSystem] = useState<GradingSystem>(student.gradingSystem)
+  const [error, setError] = useState('')
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    const no = Number(number)
+    if (!Number.isInteger(no) || no < 1 || no > 99) return setError('번호는 1부터 99 사이의 숫자로 입력해 주세요.')
+    if (!realName.trim()) return setError('이름을 입력해 주세요.')
+    if (await isNumberTaken(student.classroomId, no, student.id))
+      return setError(`${no}번 학생이 이미 있습니다. 다른 번호를 입력해 주세요.`)
+    await db.students.update(student.id, {
+      number: no,
+      realName: realName.trim(),
+      desiredCareer: desiredCareer.trim() || undefined,
+      admissionYear,
+      gradingSystem,
+    })
+    onDone()
+  }
+
+  return (
+    <Card className="mb-6">
+      <form onSubmit={submit} className="space-y-4">
+        <h2 className="text-lg font-bold text-navy-700">기본 정보 수정</h2>
+        <div className="grid gap-4 sm:grid-cols-[6rem_1fr_1.5fr]">
+          <Field label="번호">
+            <Input type="number" min={1} max={99} value={number} onChange={(e) => setNumber(e.target.value)} />
+          </Field>
+          <Field label="이름">
+            <Input value={realName} onChange={(e) => setRealName(e.target.value)} />
+          </Field>
+          <Field label="희망 진로">
+            <Input value={desiredCareer} onChange={(e) => setDesiredCareer(e.target.value)} placeholder="미정이면 비워 두세요" />
+          </Field>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="입학연도">
+            <Input
+              type="number"
+              value={admissionYear}
+              onChange={(e) => {
+                const y = Number(e.target.value)
+                setAdmissionYear(y)
+                setGradingSystem(gradingSystemFor(y)) // 입학연도를 바꾸면 성적 체계도 자동으로 맞춤
+              }}
+            />
+          </Field>
+          <Field label="성적 체계" hint="입학연도에 따라 자동으로 정해지며, 필요하면 직접 바꿀 수 있습니다.">
+            <Select value={gradingSystem} onChange={(e) => setGradingSystem(e.target.value as GradingSystem)}>
+              <option value="rank9">{GRADING_LABELS.rank9}</option>
+              <option value="rank5">{GRADING_LABELS.rank5}</option>
+            </Select>
+          </Field>
+        </div>
+        <ErrorText>{error}</ErrorText>
+        <div className="flex gap-2">
+          <Button type="submit">저장</Button>
+          <Button variant="secondary" onClick={onDone}>
+            취소
+          </Button>
+        </div>
+      </form>
+    </Card>
+  )
+}

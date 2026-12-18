@@ -1,0 +1,108 @@
+// PRD 8장 데이터 구조. 2·3단계 표(추천, 보완 활동, 상담 등)는 해당 단계에서 추가합니다.
+
+export type GradingSystem = 'rank9' | 'rank5'
+export type StudentStatus = 'empty' | 'entered' | 'analyzed' | 'confirmed'
+export type ItemState = 'draft' | 'confirmed'
+export type AiProvider = 'gemini' | 'claude' | 'openai'
+export type Competency = 'academic' | 'career' | 'community' | 'custom'
+
+export type RecordSection =
+  | 'attendance'
+  | 'autonomy'
+  | 'club'
+  | 'career'
+  | 'volunteer'
+  | 'subject'
+  | 'reading'
+  | 'behavior'
+
+export interface Classroom {
+  id: string
+  year: number // 학년도
+  grade: number // 학년 1~3
+  classNo: number // 반
+  admissionYear: number // 입학연도 (학생 추가 시 기본값)
+  createdAt: number
+}
+
+export interface Student {
+  id: string
+  classroomId: string
+  number: number // 번호
+  realName: string // 교사 화면 전용. AI로 절대 보내지 않음
+  alias: string // AI 전송용 가명 "학생A"
+  admissionYear: number
+  gradingSystem: GradingSystem
+  desiredCareer?: string
+  status: StudentStatus
+  createdAt: number
+}
+
+export interface RecordEntry {
+  id: string
+  studentId: string
+  schoolYear: number
+  grade: number
+  section: RecordSection
+  subjectName?: string
+  achievement?: string // 성취도 A~E
+  rank?: string // 등급
+  credits?: string // 이수단위·학점
+  content: string
+}
+
+export interface Evidence {
+  section: RecordSection
+  grade: number
+  subjectName?: string
+  quote: string
+}
+
+export interface CompetencyResult {
+  competency: Competency
+  itemId: string
+  level: 1 | 2 | 3 | 4
+  comment: string
+  evidence: Evidence[]
+  state: ItemState
+}
+
+export interface Analysis {
+  id: string
+  studentId: string
+  createdAt: number
+  aiProvider: AiProvider
+  competencies: CompetencyResult[]
+  strengths: string[]
+  weaknesses: string[]
+  careerConsistency: string
+  keywords: string[]
+  summaryState: {
+    strengths: ItemState
+    weaknesses: ItemState
+    careerConsistency: ItemState
+    keywords: ItemState
+  }
+  teacherNote?: string
+}
+
+export interface CriteriaItem {
+  id: string
+  competency: Competency
+  name: string
+  description: string
+  isDefault: boolean
+  hidden: boolean
+}
+
+export interface Settings {
+  id: 'app' // 설정은 한 줄만 저장
+  aiProvider?: AiProvider
+  apiKeys: { gemini?: string; claude?: string; openai?: string }
+  models: { gemini?: string; claude?: string; openai?: string }
+  teacherName?: string
+  schoolName?: string
+  maskWords: string[]
+  lastBackupAt?: number
+  onboardingDone?: boolean
+}

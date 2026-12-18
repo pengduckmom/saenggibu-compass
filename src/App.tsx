@@ -1,16 +1,24 @@
-// 0단계 확인용 첫 화면. 1단계에서 실제 화면(홈·학급·학생 상세·설정)으로 바뀝니다.
+// 화면 이동 구성 (PRD 5장). GitHub Pages에서도 새로고침이 되도록 주소에 #을 쓰는 방식(HashRouter)을 씁니다.
+import { HashRouter, Route, Routes } from 'react-router-dom'
+import { Layout } from './components/Layout'
+import ClassroomPage from './pages/ClassroomPage'
+import HomePage from './pages/HomePage'
+import NotFoundPage from './pages/NotFoundPage'
+import SettingsPage from './pages/SettingsPage'
+import StudentPage from './pages/StudentPage'
+
 export default function App() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-20">
-      <p className="text-sm font-semibold tracking-wide text-accent-700">담임교사용 진로진학지도</p>
-      <h1 className="mt-2 font-serif text-4xl font-bold text-navy-700">생기부 나침반</h1>
-      <p className="mt-6 text-lg leading-relaxed">
-        개발 환경 준비가 끝났습니다. 이 화면이 보이면 0단계 성공입니다.
-      </p>
-      <div className="mt-10 rounded-lg border border-paper-dark bg-white p-6">
-        <h2 className="font-semibold text-navy-700">다음 단계</h2>
-        <p className="mt-2 text-navy-500">1단계(MVP): 입력 → 진단 → 확정 → 보고서</p>
-      </div>
-    </main>
+    <HashRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/class/:classroomId" element={<ClassroomPage />} />
+          <Route path="/student/:studentId" element={<StudentPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </HashRouter>
   )
 }
