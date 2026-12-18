@@ -11,7 +11,7 @@ import { SECTION_ORDER } from './records'
 import type { Analysis, Recommendation } from './types'
 
 /** 진단 결과(화면용 실명 포함)를 다시 가명처리해 AI에 보낼 요약으로 만듭니다. */
-function diagnosisSummary(a: Analysis) {
+export function diagnosisSummary(a: Analysis) {
   const lines = a.competencies.map((c) => `- ${DEFAULT_CRITERIA.find((d) => d.id === c.itemId)?.name ?? c.itemId}: ${LEVEL_LABELS[c.level]}`)
   return [
     ...lines,

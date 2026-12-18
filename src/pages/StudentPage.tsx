@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Breadcrumbs } from '../components/Layout'
 import { RecordTab } from '../components/record/RecordTab'
+import { ActivitiesTab } from '../components/diagnosis/ActivitiesTab'
 import { DiagnosisTab } from '../components/diagnosis/DiagnosisTab'
 import { RecommendTab } from '../components/diagnosis/RecommendTab'
 import { Button, Card, ErrorText, Field, Input, PageTitle, Select, StatusBadge } from '../components/ui'
@@ -16,6 +17,7 @@ const TABS = [
   { id: 'record', label: '학생부 입력' },
   { id: 'diagnosis', label: '역량 진단' },
   { id: 'recommend', label: '학과 추천' },
+  { id: 'activities', label: '보완 활동' },
 ] as const
 
 export default function StudentPage() {
@@ -96,9 +98,13 @@ export default function StudentPage() {
         <Card>
           <DiagnosisTab student={student} />
         </Card>
-      ) : (
+      ) : tab === 'recommend' ? (
         <Card>
           <RecommendTab student={student} grade={classroom.grade} />
+        </Card>
+      ) : (
+        <Card>
+          <ActivitiesTab student={student} grade={classroom.grade} />
         </Card>
       )}
     </>

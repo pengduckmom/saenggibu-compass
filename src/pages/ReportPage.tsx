@@ -46,13 +46,21 @@ export default function ReportPage() {
       db.recommendations.where('studentId').equals(studentId).sortBy('createdAt'),
     ])
     const rec = recs.at(-1)
-    return { student, classroom, analysis: analyses.at(-1), settings, rec: rec?.state === 'confirmed' ? rec : undefined }
+    const plan = (await db.activityPlans.where('studentId').equals(studentId).sortBy('createdAt')).at(-1)
+    return {
+      student,
+      classroom,
+      analysis: analyses.at(-1),
+      settings,
+      rec: rec?.state === 'confirmed' ? rec : undefined,
+      plan: plan?.state === 'confirmed' ? plan : undefined,
+    }
   }, [studentId])
   const [date, setDate] = useState(today)
   const [askPrint, setAskPrint] = useState(false)
 
   if (!data) return null
-  const { student, classroom, analysis, settings, rec } = data
+  const { student, classroom, analysis, settings, rec, plan } = data
   if (!student || !classroom || !settings)
     return <Shell back="/">학생을 찾을 수 없습니다. 삭제되었을 수 있습니다.</Shell>
   if (!analysis)
@@ -236,8 +244,20 @@ export default function ReportPage() {
           </Section>
         )}
 
+        {/* 보완 활동 (확정한 경우만) */}
+        {plan && (
+          <Section title={`${rec ? 6 : 5}. 보완 활동 제안`}>
+            <ReportIdeas title="탐구 주제" items={plan.topics.map((a) => `${a.title} — ${a.why}`)} />
+            <ReportIdeas title="관련 도서" items={plan.books.map((b) => `${b.title} (${b.author})`)} />
+            <ReportIdeas title="교내 활동" items={plan.activities.map((a) => `${a.title} — ${a.why}`)} />
+            <ReportIdeas title="2학년 추가 활동" items={plan.nextYear.extensions.map((a) => `${a.title} — ${a.why}`)} />
+            <ReportIdeas title="2학년 보완 활동" items={plan.nextYear.supplements.map((a) => `${a.title} — ${a.why}`)} />
+            <ReportIdeas title="선택과목 탐구 방향" items={plan.nextYear.electiveInquiries.map((e) => `${e.subject}: ${e.direction}`)} />
+          </Section>
+        )}
+
         {/* 교사 의견 */}
-        <Section title={`${rec ? 6 : 5}. 담임교사 의견`}>
+        <Section title={`${5 + (rec ? 1 : 0) + (plan ? 1 : 0)}. 담임교사 의견`}>
           <TeacherNote analysis={analysis} />
         </Section>
 
@@ -293,6 +313,20 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Empty() {
   return <p className="text-[10pt] text-stone-500">확정한 내용이 없습니다.</p>
+}
+
+function ReportIdeas({ title, items }: { title: string; items: string[] }) {
+  if (!items.length) return null
+  return (
+    <div className="mt-1.5 break-inside-avoid">
+      <b className="text-navy-700">{title}</b>
+      <ul className="list-disc pl-5">
+        {items.map((t, i) => (
+          <li key={i}>{t}</li>
+        ))}
+      </ul>
+    </div>
+  )
 }
 
 function ListBox({ title, items }: { title: string; items: string[] }) {

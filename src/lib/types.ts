@@ -109,6 +109,30 @@ export interface Recommendation {
   state: ItemState
 }
 
+export interface ActivityIdea {
+  title: string
+  why: string // 왜 이 활동인지 (어떤 보완점과 연결되는지)
+  linkedItem: string // 연결된 진단 항목 이름 (없으면 빈 문자열)
+}
+
+/** 보완 활동 제안 (PRD 4.7). 교사가 확정해야 보고서에 실림 */
+export interface ActivityPlan {
+  id: string
+  studentId: string
+  createdAt: number
+  aiProvider: AiProvider
+  topics: ActivityIdea[] // 탐구 주제 3개
+  books: { title: string; author: string; why: string }[] // 도서 3권 (실제 존재 여부 교사 확인 필요)
+  activities: ActivityIdea[] // 교내 활동 아이디어 3개
+  // 1학년만: 2학년에 할 활동
+  nextYear: {
+    extensions: ActivityIdea[] // 1학년 활동을 심화·확장하는 추가 활동
+    supplements: ActivityIdea[] // 부족한 역량을 채우는 보완 활동
+    electiveInquiries: { subject: string; direction: string }[] // 추천 선택과목 세특에서 이어갈 탐구 방향
+  }
+  state: ItemState
+}
+
 export interface CriteriaItem {
   id: string
   competency: Competency
