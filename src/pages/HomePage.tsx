@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { HomeHero, UsageGuide } from '../components/HomeHero'
 import { Button, Card, EmptyState, ErrorText, Field, Input, PageTitle, Select } from '../components/ui'
 import { backupDueDays, exportBackup } from '../lib/backup'
 import { createClassroom, db, defaultAdmissionYear, deleteClassroom, getSettings } from '../lib/db'
@@ -33,6 +34,7 @@ export default function HomePage() {
 
   return (
     <>
+      <HomeHero onCreate={() => setShowForm(true)} />
       {!aiReady && (
         <p className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900">
           AI 연결이 아직 설정되지 않았습니다. 학생부 분석을 하려면{' '}
@@ -62,14 +64,14 @@ export default function HomePage() {
       <PageTitle
         title="학급 목록"
         sub="담당 학급을 만들고, 학급을 눌러 학생을 관리합니다."
-        actions={!showForm && <Button onClick={() => setShowForm(true)}>+ 학급 만들기</Button>}
+        actions={!showForm && classrooms.length > 0 && <Button onClick={() => setShowForm(true)}>+ 학급 만들기</Button>}
       />
 
       {showForm && <ClassroomForm existing={classrooms} onDone={() => setShowForm(false)} />}
 
       {classrooms.length === 0 && !showForm ? (
         <EmptyState title="아직 만든 학급이 없습니다.">
-          오른쪽 위 <b>+ 학급 만들기</b>를 눌러 담당 학급을 등록해 주세요.
+          위의 <b>+ 학급 만들기</b>를 눌러 담당 학급을 등록해 주세요.
         </EmptyState>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
@@ -112,6 +114,7 @@ export default function HomePage() {
           </>
         )}
       </ConfirmDialog>
+      <UsageGuide />
     </>
   )
 }

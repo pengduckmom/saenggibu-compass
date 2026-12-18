@@ -6,10 +6,10 @@ import type { ItemState, StudentStatus } from '../lib/types'
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
 
 const VARIANT_CLASS: Record<Variant, string> = {
-  primary: 'bg-navy-700 text-white hover:bg-navy-900 disabled:bg-navy-100 disabled:text-navy-500',
-  secondary: 'border border-navy-100 bg-white text-navy-700 hover:bg-navy-50',
+  primary: 'bg-mint-600 text-white shadow-sm shadow-mint-600/20 hover:bg-mint-700 disabled:bg-mint-100 disabled:text-mint-700 disabled:shadow-none',
+  secondary: 'border border-mint-100 bg-white text-mint-700 hover:border-mint-300 hover:bg-mint-50',
   danger: 'border border-red-200 bg-white text-red-700 hover:bg-red-50',
-  ghost: 'text-navy-500 hover:bg-navy-50 hover:text-navy-700',
+  ghost: 'text-mint-700 hover:bg-mint-50',
 }
 
 export function Button({
@@ -20,7 +20,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-4 py-2 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASS[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${VARIANT_CLASS[variant]} ${className}`}
       {...props}
     />
   )

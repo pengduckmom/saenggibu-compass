@@ -17,6 +17,14 @@
   --color-paper: #f7f5f2;
   --color-paper-dark: #ebe7e1;
 
+  /* 히어로 이미지에 맞춘 민트 톤 (버튼). 600·700은 흰 글자 대비 4.5:1 이상 */
+  --color-mint-50: #ecf8f5;
+  --color-mint-100: #cdeee6;
+  --color-mint-300: #8fd9c6;
+  --color-mint-600: #12806f;
+  --color-mint-700: #0e6a5c;
+  --color-sky-soft: #dcecf8;
+
   --color-accent-500: #0f766e;
   --color-accent-700: #115e59;
 
