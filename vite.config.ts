@@ -6,4 +6,6 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
+  // AI 라이브러리는 필요할 때만 불러오므로, 개발 서버가 도중에 새로고침하지 않도록 미리 준비해 둡니다.
+  optimizeDeps: { include: ['@anthropic-ai/sdk', '@google/genai', 'openai'] },
 })

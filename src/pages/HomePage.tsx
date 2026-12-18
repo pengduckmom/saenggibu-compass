@@ -1,28 +1,43 @@
 // 홈: 학급 목록, 학급 만들기·삭제 (PRD 4.1)
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Button, Card, EmptyState, ErrorText, Field, Input, PageTitle, Select } from '../components/ui'
-import { createClassroom, db, defaultAdmissionYear, deleteClassroom } from '../lib/db'
+import { createClassroom, db, defaultAdmissionYear, deleteClassroom, getSettings } from '../lib/db'
 import { classroomTitle } from '../lib/labels'
 import type { Classroom } from '../lib/types'
 
 export default function HomePage() {
-  const classrooms = useLiveQuery(async () => {
+  const data = useLiveQuery(async () => {
     const list = await db.classrooms.toArray()
     const counts = await Promise.all(list.map((c) => db.students.where('classroomId').equals(c.id).count()))
-    return list
+    const classrooms = list
       .map((c, i) => ({ ...c, studentCount: counts[i] }))
       .sort((a, b) => b.year - a.year || a.grade - b.grade || a.classNo - b.classNo)
+    return { classrooms, settings: await getSettings() }
   })
-  const [showForm, setShowForm] = useState(false)
+  const [searchParams] = useSearchParams()
+  const [showForm, setShowForm] = useState(searchParams.get('new') === '1')
   const [toDelete, setToDelete] = useState<(Classroom & { studentCount: number }) | null>(null)
 
-  if (!classrooms) return null
+  if (!data) return null
+  const { classrooms, settings } = data
+  // 처음 쓰는 선생님이면 첫 실행 안내로 보냅니다.
+  if (!settings.onboardingDone && classrooms.length === 0) return <Navigate to="/welcome" replace />
+  const aiReady = !!(settings.aiProvider && settings.apiKeys[settings.aiProvider])
 
   return (
     <>
+      {!aiReady && (
+        <p className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900">
+          AI 연결이 아직 설정되지 않았습니다. 학생부 분석을 하려면{' '}
+          <Link to="/settings" className="font-semibold underline">
+            설정
+          </Link>
+          에서 AI를 고르고 API 키를 입력해 주세요.
+        </p>
+      )}
       <PageTitle
         title="학급 목록"
         sub="담당 학급을 만들고, 학급을 눌러 학생을 관리합니다."

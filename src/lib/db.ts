@@ -108,3 +108,8 @@ export const DEFAULT_SETTINGS: Settings = { id: 'app', apiKeys: {}, models: {}, 
 export async function getSettings(): Promise<Settings> {
   return (await db.settings.get('app')) ?? DEFAULT_SETTINGS
 }
+
+export async function updateSettings(patch: Partial<Omit<Settings, 'id'>>) {
+  const current = await getSettings()
+  await db.settings.put({ ...current, ...patch, id: 'app' })
+}

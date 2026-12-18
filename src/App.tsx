@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage'
 import NotFoundPage from './pages/NotFoundPage'
 import SettingsPage from './pages/SettingsPage'
 import StudentPage from './pages/StudentPage'
+import WelcomePage from './pages/WelcomePage'
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
           <Route path="/class/:classroomId" element={<ClassroomPage />} />
           <Route path="/student/:studentId" element={<StudentPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/welcome" element={<WelcomePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
