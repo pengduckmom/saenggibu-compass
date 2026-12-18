@@ -135,6 +135,17 @@ export interface ActivityPlan {
   state: ItemState
 }
 
+export type InterviewCategory = 'major' | 'activity' | 'character'
+
+/** 예상 면접 질문 (PRD 4.10). 모범 답안은 만들지 않음 */
+export interface InterviewSet {
+  id: string
+  studentId: string
+  createdAt: number
+  aiProvider: AiProvider
+  questions: { category: InterviewCategory; question: string; intent: string; prepPoints: string[] }[]
+}
+
 export type CounselType = 'student' | 'parent' | 'phone'
 
 /** 상담 기록 (PRD 4.9) */

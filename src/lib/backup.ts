@@ -1,6 +1,6 @@
 // 백업 내보내기·불러오기·전체 삭제 (PRD 4.12). API 키는 절대 백업 파일에 넣지 않습니다.
 import { db, getSettings, updateSettings } from './db'
-import type { ActivityPlan, Analysis, CounselLog, CriteriaItem, Classroom, Recommendation, RecordEntry, Settings, Student } from './types'
+import type { ActivityPlan, Analysis, CounselLog, InterviewSet, CriteriaItem, Classroom, Recommendation, RecordEntry, Settings, Student } from './types'
 
 const APP = 'saenggibu-compass'
 const FORMAT = 1
@@ -22,6 +22,7 @@ export interface BackupFile {
     recommendations?: Recommendation[] // 2단계부터 (이전 백업에는 없음)
     activityPlans?: ActivityPlan[]
     counselLogs?: CounselLog[] // 3단계부터
+    interviewSets?: InterviewSet[]
     settings: BackupSettings
   }
 }
@@ -50,6 +51,7 @@ export async function buildBackup(): Promise<BackupFile> {
   const recommendations = await db.recommendations.toArray()
   const activityPlans = await db.activityPlans.toArray()
   const counselLogs = await db.counselLogs.toArray()
+  const interviewSets = await db.interviewSets.toArray()
   return {
     app: APP,
     format: FORMAT,
@@ -62,6 +64,7 @@ export async function buildBackup(): Promise<BackupFile> {
       recommendations,
       activityPlans,
       counselLogs,
+      interviewSets,
       settings: {
         teacherName: settings.teacherName,
         schoolName: settings.schoolName,
@@ -139,6 +142,7 @@ export function parseBackup(text: string): BackupFile {
       recommendations: hasIds(d.recommendations)
         ? (d.recommendations as Recommendation[]).filter((r) => studentIds.has(r.studentId))
         : [],
+      interviewSets: hasIds(d.interviewSets) ? (d.interviewSets as InterviewSet[]).filter((r) => studentIds.has(r.studentId)) : [],
       counselLogs: hasIds(d.counselLogs) ? (d.counselLogs as CounselLog[]).filter((r) => studentIds.has(r.studentId)) : [],
       activityPlans: hasIds(d.activityPlans) ? (d.activityPlans as ActivityPlan[]).filter((r) => studentIds.has(r.studentId)) : [],
       settings: {
@@ -159,8 +163,8 @@ export function parseBackup(text: string): BackupFile {
  * 이 컴퓨터의 API 키·AI 선택은 그대로 둡니다.
  */
 export async function restoreBackup(b: BackupFile) {
-  await db.transaction('rw', [db.classrooms, db.students, db.records, db.analyses, db.recommendations, db.activityPlans, db.counselLogs, db.settings], async () => {
-    await Promise.all([db.classrooms.clear(), db.students.clear(), db.records.clear(), db.analyses.clear(), db.recommendations.clear(), db.activityPlans.clear(), db.counselLogs.clear()])
+  await db.transaction('rw', [db.classrooms, db.students, db.records, db.analyses, db.recommendations, db.activityPlans, db.counselLogs, db.interviewSets, db.settings], async () => {
+    await Promise.all([db.classrooms.clear(), db.students.clear(), db.records.clear(), db.analyses.clear(), db.recommendations.clear(), db.activityPlans.clear(), db.counselLogs.clear(), db.interviewSets.clear()])
     await db.classrooms.bulkAdd(b.data.classrooms)
     await db.students.bulkAdd(b.data.students)
     await db.records.bulkAdd(b.data.records)
@@ -168,6 +172,7 @@ export async function restoreBackup(b: BackupFile) {
     await db.recommendations.bulkAdd(b.data.recommendations ?? [])
     await db.activityPlans.bulkAdd(b.data.activityPlans ?? [])
     await db.counselLogs.bulkAdd(b.data.counselLogs ?? [])
+    await db.interviewSets.bulkAdd(b.data.interviewSets ?? [])
     const current = await getSettings()
     await db.settings.put({
       ...current,
@@ -181,8 +186,8 @@ export async function restoreBackup(b: BackupFile) {
 
 /** 이 브라우저의 모든 자료(학급·학생·학생부·분석·설정·API 키)를 지웁니다. */
 export async function deleteEverything() {
-  await db.transaction('rw', [db.classrooms, db.students, db.records, db.analyses, db.recommendations, db.activityPlans, db.counselLogs, db.settings], async () => {
-    await Promise.all([db.classrooms.clear(), db.students.clear(), db.records.clear(), db.analyses.clear(), db.recommendations.clear(), db.activityPlans.clear(), db.counselLogs.clear(), db.settings.clear()])
+  await db.transaction('rw', [db.classrooms, db.students, db.records, db.analyses, db.recommendations, db.activityPlans, db.counselLogs, db.interviewSets, db.settings], async () => {
+    await Promise.all([db.classrooms.clear(), db.students.clear(), db.records.clear(), db.analyses.clear(), db.recommendations.clear(), db.activityPlans.clear(), db.counselLogs.clear(), db.interviewSets.clear(), db.settings.clear()])
   })
 }
 
