@@ -135,6 +135,20 @@ export interface ActivityPlan {
   state: ItemState
 }
 
+export type CounselType = 'student' | 'parent' | 'phone'
+
+/** 상담 기록 (PRD 4.9) */
+export interface CounselLog {
+  id: string
+  studentId: string
+  date: string // YYYY-MM-DD
+  type: CounselType
+  topic: string
+  content: string
+  followUp: string
+  createdAt: number
+}
+
 export interface CriteriaItem {
   id: string
   competency: Competency

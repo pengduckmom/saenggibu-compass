@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { RadarChart } from '../components/report/RadarChart'
+import { COUNSEL_TYPE_LABELS, counselLogsOf } from '../lib/counsel'
 import { Button } from '../components/ui'
 import { COMPETENCY_LABELS, itemNameOf } from '../data/criteria'
 import { progressOf } from '../lib/analysis'
@@ -54,13 +55,16 @@ export default function ReportPage() {
       settings,
       rec: rec?.state === 'confirmed' ? rec : undefined,
       plan: plan?.state === 'confirmed' ? plan : undefined,
+      counsels: (await counselLogsOf(studentId)).slice(0, 3),
     }
   }, [studentId])
+  const [withCounsel, setWithCounsel] = useState(true)
   const [date, setDate] = useState(today)
   const [askPrint, setAskPrint] = useState(false)
 
   if (!data) return null
-  const { student, classroom, analysis, settings, rec, plan } = data
+  const { student, classroom, analysis, settings, rec, plan, counsels = [] } = data
+  const showCounsel = withCounsel && counsels.length > 0
   if (!student || !classroom || !settings)
     return <Shell back="/">학생을 찾을 수 없습니다. 삭제되었을 수 있습니다.</Shell>
   if (!analysis)
@@ -78,7 +82,13 @@ export default function ReportPage() {
         <Link to={`/student/${student.id}`} className="text-navy-500 hover:text-navy-700 hover:underline">
           ‹ {student.number}번 {student.realName} 화면으로
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {counsels.length > 0 && (
+            <label className="flex items-center gap-1.5 text-sm text-navy-700">
+              <input type="checkbox" checked={withCounsel} onChange={(e) => setWithCounsel(e.target.checked)} />
+              최근 상담 요약 넣기
+            </label>
+          )}
           <label className="flex items-center gap-2 text-sm text-navy-700">
             상담일
             <input
@@ -256,8 +266,25 @@ export default function ReportPage() {
           </Section>
         )}
 
+        {/* 최근 상담 요약 (선택) */}
+        {showCounsel && (
+          <Section title={`${5 + (rec ? 1 : 0) + (plan ? 1 : 0)}. 최근 상담 요약`}>
+            <ul className="space-y-1">
+              {counsels.map((l) => (
+                <li key={l.id} className="break-inside-avoid">
+                  <b>
+                    {l.date.replaceAll('-', '. ')}. {COUNSEL_TYPE_LABELS[l.type]} · {l.topic}
+                  </b>
+                  {l.content && <span className="block whitespace-pre-wrap">{l.content}</span>}
+                  {l.followUp && <span className="block text-[9.5pt] text-stone-600">후속 조치: {l.followUp}</span>}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
         {/* 교사 의견 */}
-        <Section title={`${5 + (rec ? 1 : 0) + (plan ? 1 : 0)}. 담임교사 의견`}>
+        <Section title={`${5 + (rec ? 1 : 0) + (plan ? 1 : 0) + (showCounsel ? 1 : 0)}. 담임교사 의견`}>
           <TeacherNote analysis={analysis} />
         </Section>
 
