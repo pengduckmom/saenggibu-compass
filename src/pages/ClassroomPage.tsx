@@ -33,6 +33,14 @@ export default function ClassroomPage() {
         sub={`${classroom.year}학년도 · 학생 ${students.length}명`}
         actions={
           <>
+            {students.length > 0 && (
+              <Link
+                to={`/class/${classroom.id}/overview`}
+                className="inline-flex items-center rounded-lg border border-mint-100 bg-white px-4 py-2 font-medium text-mint-700 hover:border-mint-300 hover:bg-mint-50"
+              >
+                반 전체 현황표
+              </Link>
+            )}
             {!showCsv && (
               <Button variant="secondary" onClick={() => setShowCsv(true)}>
                 CSV 일괄 업로드

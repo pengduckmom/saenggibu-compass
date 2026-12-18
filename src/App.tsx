@@ -5,6 +5,7 @@ import ClassroomPage from './pages/ClassroomPage'
 import HomePage from './pages/HomePage'
 import ReportPage from './pages/ReportPage'
 import NotFoundPage from './pages/NotFoundPage'
+import OverviewPage from './pages/OverviewPage'
 import SettingsPage from './pages/SettingsPage'
 import StudentPage from './pages/StudentPage'
 import WelcomePage from './pages/WelcomePage'
@@ -23,6 +24,7 @@ export default function App() {
         </Route>
         {/* 보고서는 인쇄용이라 위쪽 메뉴 없이 따로 엽니다 */}
         <Route path="/student/:studentId/report" element={<ReportPage />} />
+        <Route path="/class/:classroomId/overview" element={<OverviewPage />} />
       </Routes>
     </HashRouter>
   )
