@@ -57,6 +57,7 @@ export interface Evidence {
   grade: number
   subjectName?: string
   quote: string
+  verified?: boolean // 학생부에서 같은 문장을 찾았는지 (false면 화면에 확인 필요 표시)
 }
 
 export interface CompetencyResult {

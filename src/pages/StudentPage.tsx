@@ -1,10 +1,10 @@
-// 학생 상세: 기본 정보 + 탭(학생부 입력 / 역량 진단). 탭 내용은 1단계 다음 작업에서 채웁니다.
+// 학생 상세: 기본 정보 + 탭(학생부 입력 / 역량 진단)
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Breadcrumbs } from '../components/Layout'
 import { RecordTab } from '../components/record/RecordTab'
-import { SendPreview } from '../components/SendPreview'
+import { DiagnosisTab } from '../components/diagnosis/DiagnosisTab'
 import { Button, Card, ErrorText, Field, Input, PageTitle, Select, StatusBadge } from '../components/ui'
 import { db, gradingSystemFor, isNumberTaken } from '../lib/db'
 import { GRADING_LABELS } from '../lib/labels'
@@ -82,9 +82,8 @@ export default function StudentPage() {
           <RecordTab student={student} currentGrade={classroom.grade} />
         </Card>
       ) : (
-        <Card className="space-y-4">
-          <p className="text-navy-500">AI 분석과 교사 검토·확정 화면은 다음 작업에서 만들어집니다. 먼저 AI로 보낼 내용을 확인할 수 있습니다.</p>
-          <SendPreview studentId={student.id} />
+        <Card>
+          <DiagnosisTab student={student} />
         </Card>
       )}
     </>
