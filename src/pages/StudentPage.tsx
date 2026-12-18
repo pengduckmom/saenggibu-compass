@@ -1,7 +1,7 @@
 // 학생 상세: 기본 정보 + 탭(학생부 입력 / 역량 진단)
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { Breadcrumbs } from '../components/Layout'
 import { RecordTab } from '../components/record/RecordTab'
 import { DiagnosisTab } from '../components/diagnosis/DiagnosisTab'
@@ -53,9 +53,18 @@ export default function StudentPage() {
                 기본 정보 수정
               </Button>
             )}
-            <Button variant="secondary" disabled title="역량 진단을 확정한 뒤 사용할 수 있습니다.">
-              보고서 인쇄 미리보기
-            </Button>
+            {student.status === 'analyzed' || student.status === 'confirmed' ? (
+              <Link
+                to={`/student/${student.id}/report`}
+                className="inline-flex items-center rounded-md border border-navy-100 bg-white px-4 py-2 font-medium whitespace-nowrap text-navy-700 hover:bg-navy-50"
+              >
+                보고서 인쇄 미리보기
+              </Link>
+            ) : (
+              <Button variant="secondary" disabled title="역량 진단을 한 뒤 사용할 수 있습니다.">
+                보고서 인쇄 미리보기
+              </Button>
+            )}
           </>
         }
       />

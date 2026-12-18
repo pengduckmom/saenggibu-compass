@@ -3,6 +3,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import ClassroomPage from './pages/ClassroomPage'
 import HomePage from './pages/HomePage'
+import ReportPage from './pages/ReportPage'
 import NotFoundPage from './pages/NotFoundPage'
 import SettingsPage from './pages/SettingsPage'
 import StudentPage from './pages/StudentPage'
@@ -20,6 +21,8 @@ export default function App() {
           <Route path="/welcome" element={<WelcomePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
+        {/* 보고서는 인쇄용이라 위쪽 메뉴 없이 따로 엽니다 */}
+        <Route path="/student/:studentId/report" element={<ReportPage />} />
       </Routes>
     </HashRouter>
   )
