@@ -1,5 +1,5 @@
 // 학과·계열 추천 실행·저장 (PRD 4.6)
-import { DEFAULT_CRITERIA } from '../data/criteria'
+import { itemNameOf } from '../data/criteria'
 import { buildRecommendPrompt, RECOMMEND_SCHEMA, RECOMMEND_SYSTEM, type RecommendResponse } from '../prompts/recommend'
 import { analyze } from './ai'
 import { prepareAiInput } from './aiInput'
@@ -12,7 +12,7 @@ import type { Analysis, Recommendation } from './types'
 
 /** 진단 결과(화면용 실명 포함)를 다시 가명처리해 AI에 보낼 요약으로 만듭니다. */
 export function diagnosisSummary(a: Analysis) {
-  const lines = a.competencies.map((c) => `- ${DEFAULT_CRITERIA.find((d) => d.id === c.itemId)?.name ?? c.itemId}: ${LEVEL_LABELS[c.level]}`)
+  const lines = a.competencies.map((c) => `- ${itemNameOf(c)}: ${LEVEL_LABELS[c.level]}`)
   return [
     ...lines,
     `강점: ${a.strengths.join(' / ')}`,

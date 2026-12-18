@@ -2,17 +2,16 @@
 import { useState } from 'react'
 import { updateCompetency } from '../../lib/analysis'
 import { LEVEL_LABELS, SECTION_LABELS } from '../../lib/labels'
-import type { Analysis, CompetencyResult, CriteriaItem, Evidence } from '../../lib/types'
+import { itemDescriptionOf, itemNameOf } from '../../data/criteria'
+import type { Analysis, CompetencyResult, Evidence } from '../../lib/types'
 import { Button, LevelBadge, Select, StateBox } from '../ui'
 
 export function CompetencyCard({
   analysis,
   result,
-  criteria,
 }: {
   analysis: Analysis
   result: CompetencyResult
-  criteria?: CriteriaItem
 }) {
   const [editing, setEditing] = useState(false)
   const [level, setLevel] = useState(result.level)
@@ -36,8 +35,8 @@ export function CompetencyCard({
     <StateBox state={result.state}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h4 className="text-lg font-bold text-navy-900">{criteria?.name ?? result.itemId}</h4>
-          {criteria && <p className="text-sm text-stone-500">{criteria.description}</p>}
+          <h4 className="text-lg font-bold text-navy-900">{itemNameOf(result)}</h4>
+          {itemDescriptionOf(result) && <p className="text-sm text-stone-500">{itemDescriptionOf(result)}</p>}
         </div>
         {!editing && <LevelBadge level={result.level} />}
       </div>

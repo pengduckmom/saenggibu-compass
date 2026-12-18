@@ -2,7 +2,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { COMPETENCY_LABELS, DEFAULT_CRITERIA } from '../../data/criteria'
+import { COMPETENCY_LABELS } from '../../data/criteria'
 import { PROVIDERS } from '../../data/models'
 import { AiError } from '../../lib/ai'
 import { AnalysisBlockedError, progressOf, runAnalysis } from '../../lib/analysis'
@@ -14,7 +14,7 @@ import { Button, ErrorText } from '../ui'
 import { CompetencyCard } from './CompetencyCard'
 import { SummaryCard } from './SummaryCard'
 
-const COMPETENCY_ORDER: Competency[] = ['academic', 'career', 'community']
+const COMPETENCY_ORDER: Competency[] = ['academic', 'career', 'community', 'custom']
 
 export function DiagnosisTab({ student }: { student: Student }) {
   const data = useLiveQuery(async () => {
@@ -96,12 +96,7 @@ export function DiagnosisTab({ student }: { student: Student }) {
               <section key={comp} className="space-y-3">
                 <h3 className="border-b border-paper-dark pb-1 font-serif text-xl font-bold text-navy-700">{COMPETENCY_LABELS[comp]}</h3>
                 {items.map((c) => (
-                  <CompetencyCard
-                    key={c.itemId}
-                    analysis={analysis}
-                    result={c}
-                    criteria={DEFAULT_CRITERIA.find((d) => d.id === c.itemId)}
-                  />
+                  <CompetencyCard key={c.itemId} analysis={analysis} result={c} />
                 ))}
               </section>
             )

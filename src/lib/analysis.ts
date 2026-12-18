@@ -1,9 +1,9 @@
 // AI 역량 진단 실행·저장과 교사 검토(수정·확정) (PRD 4.4)
-import { DEFAULT_CRITERIA } from '../data/criteria'
+import { activeCriteriaOf } from '../data/criteria'
 import { analyzeSchema, ANALYZE_SYSTEM, buildAnalyzePrompt, type AnalyzeResponse } from '../prompts/analyze'
 import { analyze } from './ai'
 import { prepareAiInput } from './aiInput'
-import { db, newId } from './db'
+import { db, newId, getSettings } from './db'
 import { restoreName, type MaskContext } from './pseudonymize'
 import { SECTION_ORDER } from './records'
 import type { Analysis, CompetencyResult, CriteriaItem, Evidence, ItemState } from './types'
@@ -11,8 +11,8 @@ import type { Analysis, CompetencyResult, CriteriaItem, Evidence, ItemState } fr
 export type SummaryField = keyof Analysis['summaryState']
 
 /** 1단계는 기본 10개 항목만 씁니다. (학교 자체 항목은 2단계) */
-export function activeCriteria(): CriteriaItem[] {
-  return DEFAULT_CRITERIA.filter((c) => !c.hidden)
+export async function activeCriteria(): Promise<CriteriaItem[]> {
+  return activeCriteriaOf(await getSettings())
 }
 
 export class AnalysisBlockedError extends Error {}
@@ -26,7 +26,8 @@ export async function runAnalysis(studentId: string) {
       `가명처리 뒤에도 “${input.leaks.join('”, “')}”이(가) 남아 있어 보내지 않았습니다. ‘AI로 보낼 내용 보기’에서 확인해 주세요.`,
     )
 
-  const criteria = activeCriteria()
+  const criteria = await activeCriteria()
+  if (!criteria.length) throw new AnalysisBlockedError('평가 항목이 하나도 없습니다. 설정 > 평가 기준에서 항목을 보이게 해 주세요.')
   const { data, provider } = await analyze<AnalyzeResponse>({
     system: ANALYZE_SYSTEM,
     prompt: buildAnalyzePrompt(input.text, criteria),
@@ -81,6 +82,8 @@ export function normalize(data: AnalyzeResponse, criteria: CriteriaItem[], maske
     return {
       competency: c.competency,
       itemId: c.id,
+      itemName: c.name,
+      itemDescription: c.description,
       level: found ? level : 4,
       comment: found ? real(found.comment) : '학생부에서 근거를 찾기 어려움 (AI가 이 항목에 답하지 않았습니다)',
       evidence,

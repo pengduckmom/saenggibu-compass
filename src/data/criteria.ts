@@ -1,6 +1,6 @@
 // 3대 역량 기본 평가 항목 (주요 대학 공동연구 학생부종합전형 평가요소 기준, PRD 4.4)
 // 대입 제도가 바뀌면 이 파일만 고치면 됩니다. 항목 id는 저장된 분석 결과가 참조하므로 바꾸지 마세요.
-import type { Competency, CriteriaItem } from '../lib/types'
+import type { Competency, CompetencyResult, CriteriaItem, Settings } from '../lib/types'
 
 export const COMPETENCY_LABELS: Record<Competency, string> = {
   academic: '학업역량',
@@ -71,3 +71,16 @@ export const DEFAULT_CRITERIA: CriteriaItem[] = [
     description: '공동체의 목표 달성을 위해 계획하고 실행을 주도하는 역량',
   },
 ].map((item) => ({ ...item, competency: item.competency as Competency, isDefault: true, hidden: false }))
+
+/** 설정을 반영한 전체 평가 항목: 기본 항목(숨김 표시 포함) + 학교 자체 항목 */
+export function allCriteria(settings: Pick<Settings, 'customCriteria' | 'hiddenCriteria'>): CriteriaItem[] {
+  const hidden = new Set(settings.hiddenCriteria ?? [])
+  return [...DEFAULT_CRITERIA.map((c) => ({ ...c, hidden: hidden.has(c.id) })), ...(settings.customCriteria ?? [])]
+}
+
+/** 분석에 쓰는 항목 (숨긴 항목 제외) */
+export const activeCriteriaOf = (settings: Pick<Settings, 'customCriteria' | 'hiddenCriteria'>) => allCriteria(settings).filter((c) => !c.hidden)
+
+/** 진단 결과의 항목 이름 (분석 당시 이름 우선) */
+export const itemNameOf = (c: CompetencyResult) => c.itemName ?? DEFAULT_CRITERIA.find((d) => d.id === c.itemId)?.name ?? c.itemId
+export const itemDescriptionOf = (c: CompetencyResult) => c.itemDescription ?? DEFAULT_CRITERIA.find((d) => d.id === c.itemId)?.description

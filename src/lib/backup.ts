@@ -1,6 +1,6 @@
 // 백업 내보내기·불러오기·전체 삭제 (PRD 4.12). API 키는 절대 백업 파일에 넣지 않습니다.
 import { db, getSettings, updateSettings } from './db'
-import type { ActivityPlan, Analysis, Classroom, Recommendation, RecordEntry, Settings, Student } from './types'
+import type { ActivityPlan, Analysis, CriteriaItem, Classroom, Recommendation, RecordEntry, Settings, Student } from './types'
 
 const APP = 'saenggibu-compass'
 const FORMAT = 1
@@ -8,7 +8,7 @@ export const BACKUP_REMIND_DAYS = 14
 const DAY = 24 * 60 * 60 * 1000
 
 /** 백업에 넣는 설정: API 키·AI 선택처럼 컴퓨터마다 따로 정하는 것은 뺍니다. */
-type BackupSettings = Pick<Settings, 'teacherName' | 'schoolName' | 'maskWords'>
+type BackupSettings = Pick<Settings, 'teacherName' | 'schoolName' | 'maskWords' | 'customCriteria' | 'hiddenCriteria'>
 
 export interface BackupFile {
   app: typeof APP
@@ -59,7 +59,13 @@ export async function buildBackup(): Promise<BackupFile> {
       analyses,
       recommendations,
       activityPlans,
-      settings: { teacherName: settings.teacherName, schoolName: settings.schoolName, maskWords: settings.maskWords },
+      settings: {
+        teacherName: settings.teacherName,
+        schoolName: settings.schoolName,
+        maskWords: settings.maskWords,
+        customCriteria: settings.customCriteria ?? [],
+        hiddenCriteria: settings.hiddenCriteria ?? [],
+      },
     },
   }
 }
@@ -135,6 +141,10 @@ export function parseBackup(text: string): BackupFile {
         teacherName: typeof settings.teacherName === 'string' ? settings.teacherName : undefined,
         schoolName: typeof settings.schoolName === 'string' ? settings.schoolName : undefined,
         maskWords: Array.isArray(settings.maskWords) ? settings.maskWords.filter((w): w is string => typeof w === 'string') : [],
+        customCriteria: Array.isArray(settings.customCriteria)
+          ? (settings.customCriteria as CriteriaItem[]).filter((c) => c && typeof c.id === 'string' && typeof c.name === 'string')
+          : [],
+        hiddenCriteria: Array.isArray(settings.hiddenCriteria) ? settings.hiddenCriteria.filter((w): w is string => typeof w === 'string') : [],
       },
     },
   }

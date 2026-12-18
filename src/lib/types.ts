@@ -63,6 +63,8 @@ export interface Evidence {
 export interface CompetencyResult {
   competency: Competency
   itemId: string
+  itemName?: string // 분석 당시 항목 이름 (자체 항목을 나중에 지워도 보이도록)
+  itemDescription?: string
   level: 1 | 2 | 3 | 4
   comment: string
   evidence: Evidence[]
@@ -150,6 +152,8 @@ export interface Settings {
   teacherName?: string
   schoolName?: string
   maskWords: string[]
+  customCriteria?: CriteriaItem[] // 학교 자체 평가 항목 (PRD 4.8)
+  hiddenCriteria?: string[] // 숨긴 기본 항목 id
   lastBackupAt?: number
   onboardingDone?: boolean
 }

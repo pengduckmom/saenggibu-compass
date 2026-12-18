@@ -2,6 +2,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { AiSettingsPanel } from '../components/AiSettingsPanel'
+import { CriteriaEditor } from '../components/CriteriaEditor'
 import { DataManagement } from '../components/DataManagement'
 import { Button, Card, Field, Input, PageTitle } from '../components/ui'
 import { db, DEFAULT_SETTINGS, updateSettings } from '../lib/db'
@@ -33,6 +34,13 @@ export default function SettingsPage() {
             desc="학생 별명, 학생부에 나오는 다른 학생 이름, 동네 이름처럼 AI로 보내면 안 되는 단어를 등록하면 [가림]으로 바꿔 보냅니다."
           />
           <MaskWordsForm words={settings.maskWords} />
+        </Card>
+        <Card>
+          <SectionTitle
+            title="평가 기준"
+            desc="AI 진단에 쓰는 평가 항목입니다. 기본 3대 역량 항목은 숨길 수 있고, 학교 자체 항목을 추가할 수 있습니다."
+          />
+          <CriteriaEditor settings={settings} />
         </Card>
         <Card>
           <SectionTitle title="데이터 관리" desc="자료는 이 컴퓨터의 브라우저에만 있으므로, 백업 파일로 따로 보관해 주세요." />

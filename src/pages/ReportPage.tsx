@@ -5,13 +5,13 @@ import { Link, useParams } from 'react-router-dom'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { RadarChart } from '../components/report/RadarChart'
 import { Button } from '../components/ui'
-import { COMPETENCY_LABELS, DEFAULT_CRITERIA } from '../data/criteria'
+import { COMPETENCY_LABELS, itemNameOf } from '../data/criteria'
 import { progressOf } from '../lib/analysis'
 import { db, getSettings } from '../lib/db'
 import { LEVEL_LABELS, SECTION_LABELS } from '../lib/labels'
 import type { Analysis, Competency, CompetencyResult } from '../lib/types'
 
-const COMPETENCY_ORDER: Competency[] = ['academic', 'career', 'community']
+const COMPETENCY_ORDER: Competency[] = ['academic', 'career', 'community', 'custom']
 
 /** 레이더 차트 축에 쓰는 짧은 이름 */
 const SHORT_NAMES: Record<string, string> = {
@@ -282,7 +282,7 @@ export default function ReportPage() {
   )
 }
 
-const nameOf = (c: CompetencyResult) => DEFAULT_CRITERIA.find((d) => d.id === c.itemId)?.name ?? c.itemId
+const nameOf = (c: CompetencyResult) => itemNameOf(c)
 
 function Shell({ back, children }: { back: string; children: React.ReactNode }) {
   return (
