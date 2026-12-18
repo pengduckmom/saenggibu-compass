@@ -1,6 +1,6 @@
 // 백업 내보내기·불러오기·전체 삭제 (PRD 4.12). API 키는 절대 백업 파일에 넣지 않습니다.
 import { db, getSettings, updateSettings } from './db'
-import type { Analysis, Classroom, RecordEntry, Settings, Student } from './types'
+import type { Analysis, Classroom, Recommendation, RecordEntry, Settings, Student } from './types'
 
 const APP = 'saenggibu-compass'
 const FORMAT = 1
@@ -19,6 +19,7 @@ export interface BackupFile {
     students: Student[]
     records: RecordEntry[]
     analyses: Analysis[]
+    recommendations?: Recommendation[] // 2단계부터 (이전 백업에는 없음)
     settings: BackupSettings
   }
 }
@@ -44,6 +45,7 @@ export async function buildBackup(): Promise<BackupFile> {
     db.analyses.toArray(),
     getSettings(),
   ])
+  const recommendations = await db.recommendations.toArray()
   return {
     app: APP,
     format: FORMAT,
@@ -53,6 +55,7 @@ export async function buildBackup(): Promise<BackupFile> {
       students,
       records,
       analyses,
+      recommendations,
       settings: { teacherName: settings.teacherName, schoolName: settings.schoolName, maskWords: settings.maskWords },
     },
   }
@@ -121,6 +124,9 @@ export function parseBackup(text: string): BackupFile {
       students,
       records: (d.records as RecordEntry[]).filter((r) => studentIds.has(r.studentId)),
       analyses: (d.analyses as Analysis[]).filter((a) => studentIds.has(a.studentId)),
+      recommendations: hasIds(d.recommendations)
+        ? (d.recommendations as Recommendation[]).filter((r) => studentIds.has(r.studentId))
+        : [],
       settings: {
         teacherName: typeof settings.teacherName === 'string' ? settings.teacherName : undefined,
         schoolName: typeof settings.schoolName === 'string' ? settings.schoolName : undefined,
@@ -135,12 +141,13 @@ export function parseBackup(text: string): BackupFile {
  * 이 컴퓨터의 API 키·AI 선택은 그대로 둡니다.
  */
 export async function restoreBackup(b: BackupFile) {
-  await db.transaction('rw', [db.classrooms, db.students, db.records, db.analyses, db.settings], async () => {
-    await Promise.all([db.classrooms.clear(), db.students.clear(), db.records.clear(), db.analyses.clear()])
+  await db.transaction('rw', [db.classrooms, db.students, db.records, db.analyses, db.recommendations, db.settings], async () => {
+    await Promise.all([db.classrooms.clear(), db.students.clear(), db.records.clear(), db.analyses.clear(), db.recommendations.clear()])
     await db.classrooms.bulkAdd(b.data.classrooms)
     await db.students.bulkAdd(b.data.students)
     await db.records.bulkAdd(b.data.records)
     await db.analyses.bulkAdd(b.data.analyses)
+    await db.recommendations.bulkAdd(b.data.recommendations ?? [])
     const current = await getSettings()
     await db.settings.put({
       ...current,
@@ -154,8 +161,8 @@ export async function restoreBackup(b: BackupFile) {
 
 /** 이 브라우저의 모든 자료(학급·학생·학생부·분석·설정·API 키)를 지웁니다. */
 export async function deleteEverything() {
-  await db.transaction('rw', [db.classrooms, db.students, db.records, db.analyses, db.settings], async () => {
-    await Promise.all([db.classrooms.clear(), db.students.clear(), db.records.clear(), db.analyses.clear(), db.settings.clear()])
+  await db.transaction('rw', [db.classrooms, db.students, db.records, db.analyses, db.recommendations, db.settings], async () => {
+    await Promise.all([db.classrooms.clear(), db.students.clear(), db.records.clear(), db.analyses.clear(), db.recommendations.clear(), db.settings.clear()])
   })
 }
 

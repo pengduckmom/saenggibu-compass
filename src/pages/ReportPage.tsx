@@ -39,18 +39,20 @@ export default function ReportPage() {
   const data = useLiveQuery(async () => {
     const student = await db.students.get(studentId)
     if (!student) return { student: undefined }
-    const [classroom, analyses, settings] = await Promise.all([
+    const [classroom, analyses, settings, recs] = await Promise.all([
       db.classrooms.get(student.classroomId),
       db.analyses.where('studentId').equals(studentId).sortBy('createdAt'),
       getSettings(),
+      db.recommendations.where('studentId').equals(studentId).sortBy('createdAt'),
     ])
-    return { student, classroom, analysis: analyses.at(-1), settings }
+    const rec = recs.at(-1)
+    return { student, classroom, analysis: analyses.at(-1), settings, rec: rec?.state === 'confirmed' ? rec : undefined }
   }, [studentId])
   const [date, setDate] = useState(today)
   const [askPrint, setAskPrint] = useState(false)
 
   if (!data) return null
-  const { student, classroom, analysis, settings } = data
+  const { student, classroom, analysis, settings, rec } = data
   if (!student || !classroom || !settings)
     return <Shell back="/">학생을 찾을 수 없습니다. 삭제되었을 수 있습니다.</Shell>
   if (!analysis)
@@ -210,8 +212,32 @@ export default function ReportPage() {
           </Section>
         )}
 
-        {/* 5. 교사 의견 */}
-        <Section title="5. 담임교사 의견">
+        {/* 5. 학과·계열 추천 (확정한 경우만) */}
+        {rec && (
+          <Section title="5. 추천 계열과 학과">
+            <p>
+              <b>추천 계열</b> {rec.fields.join(', ')}
+            </p>
+            <ol className="mt-1 list-decimal space-y-1 pl-5">
+              {rec.majors.map((m, i) => (
+                <li key={i} className="break-inside-avoid">
+                  <b>{m.name}</b> — {m.reason}
+                  <span className="block text-[9.5pt] text-stone-600">
+                    관련 과목: {m.relatedSubjects.join(', ')} · 더 준비할 점: {m.toPrepare}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            {rec.electives.length > 0 && (
+              <p className="mt-2">
+                <b>2·3학년 추천 선택과목</b> {rec.electives.map((e) => e.name).join(', ')}
+              </p>
+            )}
+          </Section>
+        )}
+
+        {/* 교사 의견 */}
+        <Section title={`${rec ? 6 : 5}. 담임교사 의견`}>
           <TeacherNote analysis={analysis} />
         </Section>
 

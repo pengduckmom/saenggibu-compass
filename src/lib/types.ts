@@ -88,6 +88,27 @@ export interface Analysis {
   teacherNote?: string
 }
 
+export interface RecommendedMajor {
+  name: string // 학과명
+  field: string // 계열
+  reason: string // 추천 이유
+  evidence: Evidence[]
+  relatedSubjects: string[] // 관련 핵심 과목
+  toPrepare: string // 더 준비하면 좋을 점
+}
+
+/** 학과·계열 추천 (PRD 4.6). 교사가 확정해야 보고서에 실림 */
+export interface Recommendation {
+  id: string
+  studentId: string
+  createdAt: number
+  aiProvider: AiProvider
+  fields: string[] // 추천 계열 2개
+  majors: RecommendedMajor[] // 추천 학과 5개
+  electives: { name: string; reason: string }[] // 1학년만: 2·3학년 선택과목
+  state: ItemState
+}
+
 export interface CriteriaItem {
   id: string
   competency: Competency

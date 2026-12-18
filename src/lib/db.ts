@@ -1,6 +1,6 @@
 // 저장소: 모든 학생 데이터는 이 브라우저의 IndexedDB에만 저장됩니다. (PRD 3장 원칙 1)
 import Dexie, { type EntityTable } from 'dexie'
-import type { Analysis, Classroom, GradingSystem, RecordEntry, Settings, Student } from './types'
+import type { Analysis, Classroom, GradingSystem, Recommendation, RecordEntry, Settings, Student } from './types'
 
 export const db = new Dexie('saenggibu-compass') as Dexie & {
   classrooms: EntityTable<Classroom, 'id'>
@@ -8,6 +8,7 @@ export const db = new Dexie('saenggibu-compass') as Dexie & {
   records: EntityTable<RecordEntry, 'id'>
   analyses: EntityTable<Analysis, 'id'>
   settings: EntityTable<Settings, 'id'>
+  recommendations: EntityTable<Recommendation, 'id'>
 }
 
 // 표 구조를 바꿀 때는 아래 version(1)을 지우지 말고 version(2)를 새로 추가합니다.
@@ -19,6 +20,8 @@ db.version(1).stores({
   analyses: 'id, studentId, createdAt',
   settings: 'id',
 })
+// 2단계: 학과·계열 추천
+db.version(2).stores({ recommendations: 'id, studentId, createdAt' })
 
 // 브라우저가 저장 공간이 부족할 때 데이터를 지우지 않도록 "영구 저장"을 요청합니다.
 export async function requestPersistentStorage() {
@@ -54,7 +57,7 @@ export async function createClassroom(input: Omit<Classroom, 'id' | 'createdAt'>
 
 /** 학급과 그 학급 학생의 모든 자료(학생부·분석)를 함께 지웁니다. */
 export async function deleteClassroom(classroomId: string) {
-  await db.transaction('rw', [db.classrooms, db.students, db.records, db.analyses], async () => {
+  await db.transaction('rw', [db.classrooms, db.students, db.records, db.analyses, db.recommendations], async () => {
     const studentIds = await db.students.where('classroomId').equals(classroomId).primaryKeys()
     for (const sid of studentIds) await deleteStudentData(sid)
     await db.students.bulkDelete(studentIds)
@@ -86,11 +89,12 @@ export async function createStudent(input: {
 async function deleteStudentData(studentId: string) {
   await db.records.where('studentId').equals(studentId).delete()
   await db.analyses.where('studentId').equals(studentId).delete()
+  await db.recommendations.where('studentId').equals(studentId).delete()
 }
 
 /** 학생과 그 학생의 학생부·분석을 함께 지웁니다. */
 export async function deleteStudent(studentId: string) {
-  await db.transaction('rw', [db.students, db.records, db.analyses], async () => {
+  await db.transaction('rw', [db.students, db.records, db.analyses, db.recommendations], async () => {
     await deleteStudentData(studentId)
     await db.students.delete(studentId)
   })

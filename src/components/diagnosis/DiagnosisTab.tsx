@@ -147,7 +147,7 @@ function AnalysisHeader({ analysis }: { analysis: Analysis }) {
   )
 }
 
-function BusyNote() {
+export function BusyNote() {
   const [sec, setSec] = useState(0)
   useEffect(() => {
     const t = setInterval(() => setSec((s) => s + 1), 1000)

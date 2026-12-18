@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Breadcrumbs } from '../components/Layout'
 import { RecordTab } from '../components/record/RecordTab'
 import { DiagnosisTab } from '../components/diagnosis/DiagnosisTab'
+import { RecommendTab } from '../components/diagnosis/RecommendTab'
 import { Button, Card, ErrorText, Field, Input, PageTitle, Select, StatusBadge } from '../components/ui'
 import { db, gradingSystemFor, isNumberTaken } from '../lib/db'
 import { GRADING_LABELS } from '../lib/labels'
@@ -14,6 +15,7 @@ import NotFoundPage from './NotFoundPage'
 const TABS = [
   { id: 'record', label: '학생부 입력' },
   { id: 'diagnosis', label: '역량 진단' },
+  { id: 'recommend', label: '학과 추천' },
 ] as const
 
 export default function StudentPage() {
@@ -90,9 +92,13 @@ export default function StudentPage() {
         <Card>
           <RecordTab student={student} currentGrade={classroom.grade} />
         </Card>
-      ) : (
+      ) : tab === 'diagnosis' ? (
         <Card>
           <DiagnosisTab student={student} />
+        </Card>
+      ) : (
+        <Card>
+          <RecommendTab student={student} grade={classroom.grade} />
         </Card>
       )}
     </>
