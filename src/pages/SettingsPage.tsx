@@ -2,6 +2,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { AiSettingsPanel } from '../components/AiSettingsPanel'
+import { DataManagement } from '../components/DataManagement'
 import { Button, Card, Field, Input, PageTitle } from '../components/ui'
 import { db, DEFAULT_SETTINGS, updateSettings } from '../lib/db'
 import type { Settings } from '../lib/types'
@@ -34,7 +35,8 @@ export default function SettingsPage() {
           <MaskWordsForm words={settings.maskWords} />
         </Card>
         <Card>
-          <SectionTitle title="데이터 관리" desc="백업 내보내기·불러오기와 전체 삭제는 1단계 마지막 작업에서 만들어집니다." />
+          <SectionTitle title="데이터 관리" desc="자료는 이 컴퓨터의 브라우저에만 있으므로, 백업 파일로 따로 보관해 주세요." />
+          <DataManagement settings={settings} />
         </Card>
       </div>
     </>

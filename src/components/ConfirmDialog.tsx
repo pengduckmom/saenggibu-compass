@@ -8,6 +8,7 @@ export function ConfirmDialog({
   children,
   confirmLabel = '확인',
   danger = false,
+  confirmDisabled = false,
   onConfirm,
   onCancel,
 }: {
@@ -16,6 +17,7 @@ export function ConfirmDialog({
   children?: ReactNode
   confirmLabel?: string
   danger?: boolean
+  confirmDisabled?: boolean
   onConfirm: () => void
   onCancel: () => void
 }) {
@@ -44,7 +46,7 @@ export function ConfirmDialog({
           <Button variant="secondary" onClick={onCancel}>
             취소
           </Button>
-          <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} autoFocus>
+          <Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} disabled={confirmDisabled} autoFocus={!confirmDisabled}>
             {confirmLabel}
           </Button>
         </div>

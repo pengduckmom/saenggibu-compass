@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Button, Card, EmptyState, ErrorText, Field, Input, PageTitle, Select } from '../components/ui'
+import { backupDueDays, exportBackup } from '../lib/backup'
 import { createClassroom, db, defaultAdmissionYear, deleteClassroom, getSettings } from '../lib/db'
 import { classroomTitle } from '../lib/labels'
 import type { Classroom } from '../lib/types'
@@ -15,14 +16,17 @@ export default function HomePage() {
     const classrooms = list
       .map((c, i) => ({ ...c, studentCount: counts[i] }))
       .sort((a, b) => b.year - a.year || a.grade - b.grade || a.classNo - b.classNo)
-    return { classrooms, settings: await getSettings() }
+    const settings = await getSettings()
+    const backupDays = backupDueDays(settings, list, counts.reduce((a, b) => a + b, 0))
+    return { classrooms, settings, backupDays }
   })
+  const [backupMsg, setBackupMsg] = useState('')
   const [searchParams] = useSearchParams()
   const [showForm, setShowForm] = useState(searchParams.get('new') === '1')
   const [toDelete, setToDelete] = useState<(Classroom & { studentCount: number }) | null>(null)
 
   if (!data) return null
-  const { classrooms, settings } = data
+  const { classrooms, settings, backupDays } = data
   // 처음 쓰는 선생님이면 첫 실행 안내로 보냅니다.
   if (!settings.onboardingDone && classrooms.length === 0) return <Navigate to="/welcome" replace />
   const aiReady = !!(settings.aiProvider && settings.apiKeys[settings.aiProvider])
@@ -38,6 +42,23 @@ export default function HomePage() {
           에서 AI를 고르고 API 키를 입력해 주세요.
         </p>
       )}
+      {backupDays !== null && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900">
+          <p>
+            {settings.lastBackupAt ? `마지막 백업 후 ${backupDays}일이 지났습니다.` : '아직 백업한 적이 없습니다.'} 브라우저 기록을 지우거나 컴퓨터를
+            바꾸면 자료가 사라질 수 있으니 백업 파일을 내려받아 보관해 주세요.
+          </p>
+          <Button
+            onClick={async () => {
+              const s = await exportBackup()
+              setBackupMsg(`백업 파일을 내려받았습니다. (학생 ${s.students}명) 다운로드 폴더에서 안전한 곳으로 옮겨 보관하세요.`)
+            }}
+          >
+            지금 백업하기
+          </Button>
+        </div>
+      )}
+      {backupMsg && <p className="mb-6 rounded-md bg-teal-50 px-3 py-2 text-sm text-accent-700">✓ {backupMsg}</p>}
       <PageTitle
         title="학급 목록"
         sub="담당 학급을 만들고, 학급을 눌러 학생을 관리합니다."
