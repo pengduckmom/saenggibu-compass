@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Breadcrumbs } from '../components/Layout'
+import { CsvImport } from '../components/record/CsvImport'
 import { Button, Card, EmptyState, ErrorText, Field, Input, PageTitle, StatusBadge } from '../components/ui'
 import { createStudent, db, deleteStudent, isNumberTaken } from '../lib/db'
 import type { Classroom, Student } from '../lib/types'
@@ -17,6 +18,7 @@ export default function ClassroomPage() {
     return { classroom, students }
   }, [classroomId])
   const [showForm, setShowForm] = useState(false)
+  const [showCsv, setShowCsv] = useState(false)
   const [toDelete, setToDelete] = useState<Student | null>(null)
 
   if (!data) return null
@@ -29,8 +31,19 @@ export default function ClassroomPage() {
       <PageTitle
         title={`${classroom.grade}학년 ${classroom.classNo}반`}
         sub={`${classroom.year}학년도 · 학생 ${students.length}명`}
-        actions={!showForm && <Button onClick={() => setShowForm(true)}>+ 학생 추가</Button>}
+        actions={
+          <>
+            {!showCsv && (
+              <Button variant="secondary" onClick={() => setShowCsv(true)}>
+                CSV 일괄 업로드
+              </Button>
+            )}
+            {!showForm && <Button onClick={() => setShowForm(true)}>+ 학생 추가</Button>}
+          </>
+        }
       />
+
+      {showCsv && <CsvImport classroom={classroom} students={students} onClose={() => setShowCsv(false)} />}
 
       {showForm && (
         <StudentForm
@@ -42,7 +55,7 @@ export default function ClassroomPage() {
 
       {students.length === 0 && !showForm ? (
         <EmptyState title="아직 등록한 학생이 없습니다.">
-          <b>+ 학생 추가</b>로 한 명씩 등록해 주세요. (반 전체를 CSV로 한 번에 올리는 기능은 다음 작업에서 추가됩니다.)
+          <b>+ 학생 추가</b>로 한 명씩 등록하거나, <b>CSV 일괄 업로드</b>로 반 전체를 한 번에 올려 주세요.
         </EmptyState>
       ) : (
         students.length > 0 && (

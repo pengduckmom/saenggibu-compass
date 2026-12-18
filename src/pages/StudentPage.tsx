@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Breadcrumbs } from '../components/Layout'
+import { RecordTab } from '../components/record/RecordTab'
 import { Button, Card, ErrorText, Field, Input, PageTitle, Select, StatusBadge } from '../components/ui'
 import { db, gradingSystemFor, isNumberTaken } from '../lib/db'
 import { GRADING_LABELS } from '../lib/labels'
@@ -10,8 +11,8 @@ import type { GradingSystem, Student } from '../lib/types'
 import NotFoundPage from './NotFoundPage'
 
 const TABS = [
-  { id: 'record', label: '학생부 입력', note: 'PDF·붙여넣기·항목별 입력 화면은 다음 작업에서 만들어집니다.' },
-  { id: 'diagnosis', label: '역량 진단', note: 'AI 분석과 교사 검토·확정 화면은 학생부 입력 다음에 만들어집니다.' },
+  { id: 'record', label: '학생부 입력' },
+  { id: 'diagnosis', label: '역량 진단' },
 ] as const
 
 export default function StudentPage() {
@@ -27,8 +28,6 @@ export default function StudentPage() {
   if (!data) return null
   const { student, classroom } = data
   if (!student || !classroom) return <NotFoundPage message="학생을 찾을 수 없습니다. 삭제되었을 수 있습니다." />
-
-  const current = TABS.find((t) => t.id === tab)!
 
   return (
     <>
@@ -77,9 +76,15 @@ export default function StudentPage() {
           </button>
         ))}
       </div>
-      <Card>
-        <p className="text-navy-500">{current.note}</p>
-      </Card>
+      {tab === 'record' ? (
+        <Card>
+          <RecordTab student={student} currentGrade={classroom.grade} />
+        </Card>
+      ) : (
+        <Card>
+          <p className="text-navy-500">AI 분석과 교사 검토·확정 화면은 다음 작업에서 만들어집니다.</p>
+        </Card>
+      )}
     </>
   )
 }

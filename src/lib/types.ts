@@ -49,6 +49,7 @@ export interface RecordEntry {
   rank?: string // 등급
   credits?: string // 이수단위·학점
   content: string
+  order?: number // 같은 학년 안에서 입력한 순서 (교과 과목 순서 유지용)
 }
 
 export interface Evidence {
