@@ -9,7 +9,7 @@ export interface RadarPoint {
 
 const SIZE = 340
 const C = SIZE / 2
-const R = 110 // 가장 바깥 원(매우 우수) 반지름
+const R = 110 // 가장 바깥 원(매우 우수) 반지름. viewBox 좌우에 40씩 여백을 두어 긴 축 이름이 잘리지 않게 함
 
 const polar = (i: number, n: number, r: number) => {
   const a = -Math.PI / 2 + (2 * Math.PI * i) / n
@@ -25,8 +25,8 @@ export function RadarChart({ points }: { points: RadarPoint[] }) {
 
   return (
     <svg
-      viewBox={`0 0 ${SIZE} ${SIZE}`}
-      className="h-auto w-full max-w-[86mm]"
+      viewBox={`-40 0 ${SIZE + 80} ${SIZE}`}
+      className="h-auto w-full max-w-[92mm]"
       role="img"
       aria-label={`역량 레이더 차트: ${points.map((p) => `${p.label} ${LEVEL_LABELS[p.level]}`).join(', ')}`}
     >
